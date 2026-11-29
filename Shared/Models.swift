@@ -1,5 +1,18 @@
 import Foundation
 
+struct ChecklistPagination {
+    static let pageSize = 2
+    let count: Int
+    let requestedPage: Int
+
+    var pageCount: Int { max(1, (count + Self.pageSize - 1) / Self.pageSize) }
+    var page: Int { min(max(0, requestedPage), pageCount - 1) }
+    var range: Range<Int> {
+        let start = page * Self.pageSize
+        return start..<min(count, start + Self.pageSize)
+    }
+}
+
 enum AutomaticTransferSchedule: Hashable {
     case day(Int)
     case monthEnd

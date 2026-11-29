@@ -21,6 +21,7 @@ enum ModelRegressionTests {
         try testQuietPeriodBeforeNextDepositTarget()
         try testDepositAndTransferAttentionDates()
         try testNoPhantomPreviousCycle()
+        try testChecklistPagination()
         print("Model regression tests passed")
     }
 
@@ -29,6 +30,23 @@ enum ModelRegressionTests {
         calendar.timeZone = TimeZone(identifier: "Asia/Seoul")!
         return calendar
     }()
+
+    private static func testChecklistPagination() throws {
+        for count in [0, 1, 2, 3, 7, 20] {
+            let first = ChecklistPagination(count: count, requestedPage: 0)
+            let indices = (0..<first.pageCount).flatMap {
+                Array(ChecklistPagination(count: count, requestedPage: $0).range)
+            }
+            try expect(indices == Array(0..<count), "페이지를 넘기면 모든 항목을 중복·누락 없이 볼 수 있어야 합니다.")
+        }
+        let reduced = ChecklistPagination(count: 3, requestedPage: 3)
+        try expect(reduced.page == 1 && Array(reduced.range) == [2],
+                   "완료 체크로 항목이 줄면 마지막 유효 페이지로 이동해야 합니다.")
+        try expect(ChecklistPagination(count: 0, requestedPage: 9).range.isEmpty,
+                   "모두 완료한 페이지는 범위를 벗어나면 안 됩니다.")
+        try expect(ChecklistPagination(count: 7, requestedPage: -1).page == 0,
+                   "첫 페이지 이전으로 이동하면 안 됩니다.")
+    }
 
     private static func date(
         _ year: Int,

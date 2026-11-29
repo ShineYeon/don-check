@@ -3,6 +3,31 @@ import AppIntents
 import Foundation
 import WidgetKit
 
+struct ChangeChecklistPageIntent: LiveActivityIntent {
+    static var title: LocalizedStringResource = "자금 일정 페이지 변경"
+
+    @Parameter(title: "Live Activity ID") var activityID: String
+    @Parameter(title: "페이지") var page: Int
+
+    init() {}
+
+    init(activityID: String, page: Int) {
+        self.activityID = activityID
+        self.page = page
+    }
+
+    func perform() async throws -> some IntentResult {
+        guard let activity = Activity<SavingsChecklistAttributes>.activities.first(where: {
+            $0.id == activityID && ($0.activityState == .active || $0.activityState == .stale)
+        }) else { return .result() }
+        var state = activity.content.state
+        state.page = page
+        state.page = state.pagination.page
+        await activity.update(ActivityContent(state: state, staleDate: activity.content.staleDate))
+        return .result()
+    }
+}
+
 struct ToggleSavingsItemIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "자금 일정 완료 변경"
     static var description = IntentDescription("현재 자금 주기 항목의 완료 상태를 변경합니다.")

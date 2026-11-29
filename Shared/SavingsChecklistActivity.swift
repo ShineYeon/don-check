@@ -105,6 +105,16 @@ struct SavingsChecklistAttributes: ActivityAttributes {
         var subtitle: String
         var cycleKey: String
         var items: [LiveChecklistItem]
+        // Optional so activities created by earlier builds remain decodable.
+        var page: Int? = nil
+
+        var pagination: ChecklistPagination {
+            ChecklistPagination(count: items.filter { !$0.isComplete }.count, requestedPage: page ?? 0)
+        }
+
+        var pageItems: [LiveChecklistItem] {
+            Array(items.filter { !$0.isComplete }[pagination.range])
+        }
 
         var totalCount: Int { items.count }
         var remainingCount: Int { items.filter { !$0.isComplete }.count }
@@ -220,11 +230,13 @@ enum LiveActivityManager {
             }
         } else if let activity = await keepOnlyLatestActiveActivity() {
             hasActiveActivity = true
-            let state = contentState(
+            var state = contentState(
                 data: data,
                 windows: activeWindows,
                 subtitle: subtitle(for: activeWindows)
             )
+            state.page = activity.content.state.page
+            state.page = state.pagination.page
             await activity.update(ActivityContent(state: state, staleDate: staleDate(from: now)))
         }
 
@@ -246,11 +258,13 @@ enum LiveActivityManager {
                     }
                 }
                 if let existing = await keepOnlyLatestActiveActivity() {
-                    let state = contentState(
+                    var state = contentState(
                         data: data,
                         windows: activeWindows,
                         subtitle: subtitle(for: activeWindows)
                     )
+                    state.page = existing.content.state.page
+                    state.page = state.pagination.page
                     await existing.update(ActivityContent(state: state, staleDate: staleDate(from: now)))
                     hasActiveActivity = true
                 } else {

@@ -5,7 +5,7 @@ import WidgetKit
 struct SavingsChecklistLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: SavingsChecklistAttributes.self) { context in
-            LockScreenChecklistView(state: context.state)
+            LockScreenChecklistView(state: context.state, activityID: context.activityID)
                 .activityBackgroundTint(Color.black.opacity(0.88))
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
@@ -21,10 +21,11 @@ struct SavingsChecklistLiveActivity: Widget {
                     ExpandedStageSummary(state: context.state)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    VStack(spacing: 7) {
-                        ForEach(Array(context.state.items.filter { !$0.isComplete }.prefix(3))) { item in
+                    VStack(spacing: 4) {
+                        ForEach(context.state.pageItems) { item in
                             ChecklistActivityRow(item: item, fallbackCycleKey: context.state.cycleKey)
                         }
+                        ChecklistPageControls(state: context.state, activityID: context.activityID)
                     }
                 }
             } compactLeading: {
@@ -43,16 +44,14 @@ struct SavingsChecklistLiveActivity: Widget {
 
 private struct LockScreenChecklistView: View {
     let state: SavingsChecklistAttributes.ContentState
+    let activityID: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
                     Label(state.title, systemImage: "checklist")
                         .font(.headline)
-                    Text(state.subtitle)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
@@ -70,17 +69,42 @@ private struct LockScreenChecklistView: View {
                 }
             }
 
-            ForEach(Array(state.items.prefix(4))) { item in
+            ForEach(state.pageItems) { item in
                 ChecklistActivityRow(item: item, fallbackCycleKey: state.cycleKey)
             }
 
-            if state.items.count > 4 {
-                Text("외 \(state.items.count - 4)개 · 앱에서 전체 보기")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
+            ChecklistPageControls(state: state, activityID: activityID)
         }
         .padding(16)
+    }
+}
+
+private struct ChecklistPageControls: View {
+    let state: SavingsChecklistAttributes.ContentState
+    let activityID: String
+
+    var body: some View {
+        let pagination = state.pagination
+        if pagination.pageCount > 1 {
+            HStack {
+                Button(intent: ChangeChecklistPageIntent(activityID: activityID, page: pagination.page - 1)) {
+                    Label("이전", systemImage: "chevron.left")
+                }
+                .disabled(pagination.page == 0)
+                Spacer()
+                Text("\(pagination.page + 1)/\(pagination.pageCount)")
+                    .monospacedDigit()
+                    .accessibilityLabel("전체 \(pagination.pageCount)페이지 중 \(pagination.page + 1)페이지")
+                Spacer()
+                Button(intent: ChangeChecklistPageIntent(activityID: activityID, page: pagination.page + 1)) {
+                    Label("다음", systemImage: "chevron.right")
+                }
+                .disabled(pagination.page == pagination.pageCount - 1)
+            }
+            .font(.caption2)
+            .buttonStyle(.plain)
+            .tint(.mint)
+        }
     }
 }
 
