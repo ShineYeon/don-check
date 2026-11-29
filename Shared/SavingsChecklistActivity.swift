@@ -132,7 +132,7 @@ struct SavingsChecklistAttributes: ActivityAttributes {
                 parts.append("입금 \(depositCompletedCount)/\(depositItemCount)")
             }
             if automaticTransferItemCount > 0 {
-                parts.append("저축 \(automaticTransferCompletedCount)/\(automaticTransferItemCount)")
+                parts.append("\(FundsText.transfer) \(automaticTransferCompletedCount)/\(automaticTransferItemCount)")
             }
             return parts.joined(separator: ", ")
         }
@@ -153,7 +153,7 @@ enum LiveActivityError: LocalizedError {
         case .disabled:
             return "Live Activity가 꺼져 있습니다. iPhone 설정에서 돈 체크의 Live Activity를 허용해 주세요."
         case .noIncompleteItems:
-            return "표시할 미완료 저축 항목이 없습니다."
+            return "표시할 미완료 자금 일정이 없습니다."
         }
     }
 }
@@ -293,9 +293,9 @@ enum LiveActivityManager {
             let attributes = SavingsChecklistAttributes(eventKey: event.key, scheduledStart: event.start)
             let content = ActivityContent(state: eventState, staleDate: staleDate(from: event.start))
             let alert = AlertConfiguration(
-                title: "저축 체크리스트",
-                body: eventSubtitle.hasPrefix("자동이체")
-                    ? "자동이체가 완료됐는지 확인하세요."
+                title: "자금 일정",
+                body: eventWindows.allSatisfy { $0.step == .automaticTransfer }
+                    ? "이체·납부가 완료됐는지 확인하세요."
                     : "오늘 입금 목표를 확인하세요.",
                 sound: .default
             )
@@ -420,7 +420,7 @@ enum LiveActivityManager {
         let fallbackCycleKey = windows.max { $0.start < $1.start }?.cycleKey
             ?? data.cycleKey(for: .now)
         return SavingsChecklistAttributes.ContentState(
-            title: "확인할 저축 일정",
+            title: "확인할 자금 일정",
             subtitle: subtitle,
             cycleKey: fallbackCycleKey,
             items: items
@@ -430,10 +430,10 @@ enum LiveActivityManager {
     private static func subtitle(for windows: [ChecklistAttentionWindow]) -> String {
         let steps = Set(windows.map(\.step))
         if steps == Set(CompletionStep.allCases) {
-            return "입금·자동이체 확인 · 체크할 때까지 표시해요"
+            return "입금·이체·납부 확인 · 체크할 때까지 표시해요"
         }
         if steps.contains(.automaticTransfer) {
-            return "자동이체 확인 · 체크할 때까지 표시해요"
+            return "이체·납부 확인 · 체크할 때까지 표시해요"
         }
         return "입금 목표 확인 · 체크할 때까지 표시해요"
     }

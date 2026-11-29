@@ -213,12 +213,12 @@ enum ModelRegressionTests {
         try expect(windows.filter { $0.step == .deposit }.count == 2,
                    "두 항목의 입금은 4개가 아니라 2개여야 합니다.")
         try expect(windows.filter { $0.step == .automaticTransfer }.count == 1,
-                   "저축 확인을 켠 KB손보만 저축 대상이어야 합니다.")
+                   "완료 확인을 켠 KB손보만 이체·납부 대상이어야 합니다.")
         data.items[1].requiresAutomaticTransferConfirmation = true
         data.items[1].automaticTransferDay = 30
         try expect(data.activeAttentionWindows(at: date(2026, 10, 30), calendar: calendar)
             .filter { $0.step == .automaticTransfer }.count == 2,
-                   "둘 다 저축 확인을 켜면 저축 대상은 2개여야 합니다.")
+                   "둘 다 완료 확인을 켜면 이체·납부 대상은 2개여야 합니다.")
         data.completions = items.flatMap { item in
             CompletionStep.allCases.map { step in
                 CompletionRecord(itemID: item.id, cycleKey: data.cycleKey(for: date(2026, 10, 30), calendar: calendar),

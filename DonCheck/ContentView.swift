@@ -26,7 +26,7 @@ struct ContentView: View {
                 Section("이번 주기") {
                     if store.data.items.isEmpty {
                         ContentUnavailableView(
-                            "저축 항목이 없어요",
+                            "자금 일정이 없어요",
                             systemImage: "checklist",
                             description: Text("오른쪽 위 + 버튼으로 첫 항목을 추가하세요.")
                         )
@@ -87,7 +87,7 @@ struct ContentView: View {
 
     private var monthTitle: String {
         let start = CycleDate.date(for: store.cycleKey) ?? .now
-        return start.formatted(.dateTime.year().month(.wide)) + " 저축"
+        return start.formatted(.dateTime.year().month(.wide)) + " 자금 일정"
     }
 }
 
@@ -107,7 +107,7 @@ private struct SummaryCard: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("남은 입금액")
+                    Text(FundsText.remainingAmount)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                     Text(remainingAmount, format: .currency(code: "KRW").precision(.fractionLength(0)))
@@ -117,7 +117,7 @@ private struct SummaryCard: View {
                 VStack(alignment: .trailing, spacing: 2) {
                     Text("입금 \(depositCompleted)/\(total)")
                     if transferTotal > 0 {
-                        Text("저축 \(transferCompleted)/\(transferTotal)")
+                        Text("\(FundsText.transfer) \(transferCompleted)/\(transferTotal)")
                     }
                 }
                 .font(.caption.weight(.semibold).monospacedDigit())
@@ -178,7 +178,7 @@ private struct SavingsItemRow: View {
                 )
                 if item.requiresAutomaticTransferConfirmation {
                     StepCheckButton(
-                        title: "저축 완료",
+                        title: FundsText.transferComplete,
                         isComplete: transferComplete,
                         action: toggleTransfer
                     )

@@ -23,7 +23,7 @@ enum NotificationScheduler {
         )
         let automaticTransferComplete = UNNotificationAction(
             identifier: automaticTransferCompleteAction,
-            title: "저축 완료",
+            title: FundsText.transferComplete,
             options: []
         )
         let legacyComplete = UNNotificationAction(
@@ -160,7 +160,7 @@ enum NotificationScheduler {
 
         let dueBody = step == .deposit
             ? "오늘 입금 목표를 확인하세요"
-            : "자동이체가 완료됐는지 확인하세요"
+            : "이체·납부가 완료됐는지 확인하세요"
         dates.append(("due", due, dueBody))
 
         if includeFollowUps && item.followUpCount > 0 {
@@ -168,7 +168,7 @@ enum NotificationScheduler {
                 if let followUp = calendar.date(byAdding: .day, value: day, to: due) {
                     let body = step == .deposit
                         ? "아직 입금 완료하지 않은 항목이에요"
-                        : "아직 저축 완료를 확인하지 않은 항목이에요"
+                        : "아직 이체·납부 완료를 확인하지 않은 항목이에요"
                     dates.append(("followup-\(day)", followUp, body))
                 }
             }

@@ -31,8 +31,8 @@ struct ChecklistProvider: TimelineProvider {
 
     private var sampleData: ChecklistData {
         ChecklistData(items: [
-            SavingsItem(name: "청약저축", amount: 250_000, debitDay: 2),
-            SavingsItem(name: "연금저축", amount: 300_000, debitDay: 25)
+            SavingsItem(name: "공과금", amount: 250_000, debitDay: 2),
+            SavingsItem(name: "적금", amount: 300_000, debitDay: 25)
         ])
     }
 }
@@ -45,8 +45,8 @@ struct DonCheckWidget: Widget {
             ChecklistWidgetView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
-        .configurationDisplayName("저축 체크리스트")
-        .description("남은 저축 항목을 확인하고 바로 체크합니다.")
+        .configurationDisplayName(FundsText.schedule)
+        .description("남은 자금 일정을 확인하고 바로 체크합니다.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryCircular])
     }
 }
@@ -67,7 +67,7 @@ private struct ChecklistWidgetView: View {
 
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 2) {
-                Text("이번 저축 주기")
+                Text(FundsText.currentCycle)
                     .font(.headline)
                 Text("\(remainingCount)개 · \(remainingAmount.formatted(.number.notation(.compactName)))원 남음")
                     .font(.caption)
@@ -76,7 +76,7 @@ private struct ChecklistWidgetView: View {
 
         case .systemSmall:
             VStack(alignment: .leading, spacing: 8) {
-                Label("이번 저축 주기", systemImage: "checklist")
+                Label(FundsText.currentCycle, systemImage: "checklist")
                     .font(.headline)
                 Spacer()
                 Text("\(remainingCount)개")
@@ -91,7 +91,7 @@ private struct ChecklistWidgetView: View {
         default:
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Label("이번 저축 주기", systemImage: "checklist")
+                    Label(FundsText.currentCycle, systemImage: "checklist")
                         .font(.headline)
                     Spacer()
                     Text("\(completedCount)/\(entry.data.items.count)")
@@ -103,7 +103,7 @@ private struct ChecklistWidgetView: View {
 
                 if entry.data.items.isEmpty {
                     Spacer()
-                    Text("앱에서 저축 항목을 추가하세요")
+                    Text("앱에서 자금 일정을 추가하세요")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Spacer()
@@ -133,7 +133,7 @@ private struct ChecklistWidgetView: View {
                             )
                             if item.requiresAutomaticTransferConfirmation {
                                 WidgetStepButton(
-                                    title: "저축",
+                                    title: FundsText.transfer,
                                     item: item,
                                     cycleKey: entry.cycleKey,
                                     step: .automaticTransfer,

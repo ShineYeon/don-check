@@ -16,14 +16,14 @@ struct ItemEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("저축 정보") {
-                    TextField("예: 청약저축", text: $draft.name)
+                Section(FundsText.schedule) {
+                    TextField("예: 공과금 또는 적금", text: $draft.name)
                     TextField("금액", value: $draft.amount, format: .number)
                         .keyboardType(.numberPad)
                 }
 
                 Section("완료 단계") {
-                    Toggle("자동이체 후 저축 완료 확인", isOn: $draft.requiresAutomaticTransferConfirmation)
+                    Toggle("자동이체 후 완료 확인", isOn: $draft.requiresAutomaticTransferConfirmation)
                     if draft.requiresAutomaticTransferConfirmation {
                         Picker("자동이체일", selection: automaticTransferSchedule) {
                             ForEach(1...31, id: \.self) { day in
@@ -36,7 +36,7 @@ struct ItemEditorView: View {
                         .pickerStyle(.menu)
                     }
                     Text(draft.requiresAutomaticTransferConfirmation
-                         ? "주말·공휴일을 보정한 실제 자동이체일부터 저축 완료 확인이 잠금화면과 Dynamic Island에 표시됩니다."
+                         ? "주말·공휴일을 보정한 실제 자동이체일부터 이체·납부 완료 확인이 잠금화면과 Dynamic Island에 표시됩니다."
                          : "입금 완료만 체크하면 이 항목이 완료됩니다.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -67,7 +67,7 @@ struct ItemEditorView: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .navigationTitle(isNew ? "저축 항목 추가" : "저축 항목 편집")
+            .navigationTitle(isNew ? "자금 일정 추가" : "자금 일정 편집")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

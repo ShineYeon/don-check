@@ -61,7 +61,7 @@ private struct LockScreenChecklistView: View {
                             .font(.subheadline.weight(.semibold).monospacedDigit())
                     }
                     if state.automaticTransferItemCount > 0 {
-                        Text("저축 \(state.automaticTransferCompletedCount)/\(state.automaticTransferItemCount)")
+                        Text("\(FundsText.transfer) \(state.automaticTransferCompletedCount)/\(state.automaticTransferItemCount)")
                             .font(.caption.weight(.semibold).monospacedDigit())
                     }
                     Text(state.remainingAmount, format: .currency(code: "KRW").precision(.fractionLength(0)))
@@ -172,7 +172,7 @@ private struct ExpandedStageSummary: View {
                     .foregroundStyle(.mint)
             }
             if state.automaticTransferItemCount > 0 {
-                Text("저축 \(state.automaticTransferCompletedCount)개")
+                Text("\(FundsText.transfer) \(state.automaticTransferCompletedCount)개")
                     .foregroundStyle(.orange)
             }
         }
@@ -207,7 +207,7 @@ private struct ChecklistActivityRow: View {
             }
             if item.showsAutomaticTransferAction {
                 ActivityStepButton(
-                    title: "저축",
+                    title: FundsText.transfer,
                     itemID: item.id,
                     cycleKey: cycleKey,
                     step: .automaticTransfer,
